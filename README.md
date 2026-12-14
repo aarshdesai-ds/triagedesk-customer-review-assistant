@@ -168,12 +168,12 @@ python run_review.py "I love this monitor, the picture is great. But yesterday I
 ```
 
 ```bash
-python evaluate.py
+python -m evals.evaluate
 ```
 
 Each file has a free test block: `python -m src.graph.graph_nodes`, `python -m src.graph.triage_graph`, `python -m src.agents.agent_graph` and `python -m src.graph.storage`. Add `run` to the first three to send one example through the model.
 
-`evaluate.py` now runs the version 2 graph and writes `eval/results_v2_safety.csv`. `evaluate_agent.py` runs the version 2 agent and writes `eval/followup_results_graph.csv`. The version 1 results files are unchanged.
+`evals/evaluate.py` now runs the version 2 graph and writes `eval/results_v2_safety.csv`. `evals/evaluate_agent.py` runs the version 2 agent and writes `eval/followup_results_graph.csv`. The version 1 results files are unchanged.
 
 ### What version 2 taught
 
@@ -266,10 +266,10 @@ Markdown files are split with a Markdown-aware splitter (300 characters, 50 over
 
 ## Evaluation: the Pipeline
 
-`evaluate.py` runs the pipeline over the labelled reviews in `eval/reviews.jsonl` and saves per-review results to `eval/results.csv`.
+`evals/evaluate.py` runs the pipeline over the labelled reviews in `eval/reviews.jsonl` and saves per-review results to `eval/results.csv`.
 
 ```bash
-python evaluate.py
+python -m evals.evaluate
 ```
 
 Each review is labelled with the acceptable sentiments, the product, whether it should be escalated, the policy files that should be retrieved, and the reviewer's name (or none, to test whether a name is invented).
@@ -328,10 +328,10 @@ The 11 reviews have since been added to the main set. On all 54 reviews, `gpt-4o
 
 ## Evaluation: the Agent
 
-`evaluate_agent.py` asks the agent 24 labelled questions from `eval/followup.jsonl` and saves the results to `eval/followup_results.csv`.
+`evals/evaluate_agent.py` asks the agent 24 labelled questions from `eval/followup.jsonl` and saves the results to `eval/followup_results.csv`.
 
 ```bash
-python evaluate_agent.py
+python -m evals.evaluate_agent
 ```
 
 | Group | Questions | What it tests |
@@ -496,8 +496,6 @@ triagedesk-customer-review-assistant/
 ├── main.py                     # Command-line report and follow-up chat (version 1)
 ├── run_review.py               # v2: one review from the terminal, with the supervisor prompt
 ├── ingest.py                   # Builds the knowledge base (runs the src/ingestion, chunking, vectordb steps)
-├── evaluate.py                 # Pipeline evaluation (now runs the v2 graph)
-├── evaluate_agent.py           # Agent evaluation (now runs the v2 agent)
 │
 ├── src/
 │   ├── ingestion/loader.py         # Load the Markdown policies and the product catalog
@@ -518,6 +516,10 @@ triagedesk-customer-review-assistant/
 │       ├── agent.py                # The tool-calling agent, with the guardrail
 │       ├── agent_graph.py          # v2: the follow-up agent as a graph
 │       └── agent_react.py          # The earlier ReAct agent, kept for comparison
+│
+├── evals/
+│   ├── evaluate.py             # Pipeline evaluation (now runs the v2 graph): python -m evals.evaluate
+│   └── evaluate_agent.py       # Agent evaluation (now runs the v2 agent): python -m evals.evaluate_agent
 │
 ├── tests/test_v2_graph.py      # v2 graph tests: python -m pytest tests/test_v2_graph.py -v
 │
@@ -572,13 +574,13 @@ triagedesk-customer-review-assistant/
 6. Run the evaluations. These call the model: about 160 calls for the pipeline and about 70 for the agent. Each run overwrites `eval/results.csv` or `eval/followup_results.csv`, so rename the file afterwards if you want to keep it.
 
 ```bash
-   python evaluate.py
-   python evaluate_agent.py
+   python -m evals.evaluate
+   python -m evals.evaluate_agent
 ```
 
 The project currently runs on `gpt-4o-mini` at temperature 0, with `text-embedding-3-small` for embeddings. Only the OpenAI key is needed for that. All version 2 results were produced this way. To reproduce the Claude results, replace `ChatOpenAI(...)` with `ChatAnthropic(model="claude-haiku-4-5-20251001", temperature=0, max_tokens=2048)` where the model is created in `src/pipeline/chains.py` and `src/agents/agent.py`.
 
-Version 1's evaluation scripts are in the git history. The current `evaluate.py` and `evaluate_agent.py` run version 2 and write to new files, so the version 1 results files are not overwritten.
+Version 1's evaluation scripts are in the git history. The current `evals/evaluate.py` and `evals/evaluate_agent.py` run version 2 and write to new files, so the version 1 results files are not overwritten.
 
 `src/agents/tools.py` and `src/agents/agent.py` can also be run on their own to see their checks.
 
