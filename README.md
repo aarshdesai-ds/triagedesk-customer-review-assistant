@@ -249,7 +249,7 @@ The chat model is created in one place in `src/pipeline/chains.py` and one place
 
 ## Knowledge Base
 
-Everything is synthetic. `ingest.py` loads it into one Chroma collection of 21 chunks.
+Everything is synthetic. `src/ingestion/ingest.py` loads it into one Chroma collection of 21 chunks.
 
 | Source | Content | Chunks |
 |---|---|---|
@@ -260,7 +260,7 @@ Everything is synthetic. `ingest.py` loads it into one Chroma collection of 21 c
 | `loyalty.md` | Earning and redeeming points, expiry and tiers | 2 |
 | `products.csv` | Six products with category, price, warranty months and stock | 6 |
 
-Markdown files are split with a Markdown-aware splitter (300 characters, 50 overlap). Each catalog row is one chunk. Chunk IDs are fixed, so re-running `ingest.py` does not create duplicates.
+Markdown files are split with a Markdown-aware splitter (300 characters, 50 overlap). Each catalog row is one chunk. Chunk IDs are fixed, so re-running `src/ingestion/ingest.py` does not create duplicates.
 
 ---
 
@@ -495,10 +495,11 @@ triagedesk-customer-review-assistant/
 │
 ├── main.py                     # Command-line report and follow-up chat (version 1)
 ├── run_review.py               # v2: one review from the terminal, with the supervisor prompt
-├── ingest.py                   # Builds the knowledge base (runs the src/ingestion, chunking, vectordb steps)
 │
 ├── src/
-│   ├── ingestion/loader.py         # Load the Markdown policies and the product catalog
+│   ├── ingestion/
+│   │   ├── ingest.py               # Builds the knowledge base: python -m src.ingestion.ingest
+│   │   └── loader.py               # Load the Markdown policies and the product catalog
 │   ├── chunking/chunker.py         # Markdown-aware splitter (300 characters, 50 overlap)
 │   ├── vectordb/vector_store.py    # Stable chunk ids; build the Chroma store
 │   ├── retrieval/retriever.py      # The Chroma retriever, format_docs(), unique_sources()
@@ -524,7 +525,7 @@ triagedesk-customer-review-assistant/
 ├── tests/test_v2_graph.py      # v2 graph tests: python -m pytest tests/test_v2_graph.py -v
 │
 ├── kb/                         # Five policy files and the product catalog
-├── kb_db/                      # Not committed: the Chroma store, built by ingest.py
+├── kb_db/                      # Not committed: the Chroma store, built by src/ingestion/ingest.py
 ├── triagedesk.db               # Not committed: paused and finished review threads
 └── eval_data/
     ├── reviews.jsonl               # 54 labelled reviews
@@ -562,7 +563,7 @@ triagedesk-customer-review-assistant/
 4. Build the knowledge base (one embedding call):
 
 ```bash
-   python ingest.py
+   python -m src.ingestion.ingest
 ```
 
 5. Run the report and follow-up chat:
