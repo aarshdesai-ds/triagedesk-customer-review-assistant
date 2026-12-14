@@ -1,6 +1,6 @@
 import json
 import csv
-from agent_graph import ask_detailed
+from src.agents.agent_graph import ask_detailed
 
 NOT_COVERED_SENTENCE = "the knowledge base does not cover this"
 

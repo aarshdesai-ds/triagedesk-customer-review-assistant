@@ -3,9 +3,10 @@ from langchain_core.runnables import RunnableBranch, RunnableParallel, RunnableL
 from langchain_core.prompts import load_prompt
 from langchain_chroma import Chroma
 from langchain_core.output_parsers import StrOutputParser
-from prompts import analysis_prompt, summary_prompt, positive_prompt, negative_prompt, mixed_prompt, followup_prompt, safety_prompt
+from src.prompts.prompt_templates import analysis_prompt, summary_prompt, positive_prompt, negative_prompt, mixed_prompt, followup_prompt, safety_prompt
 from dotenv import load_dotenv
-from schemas import ReviewAnalysis
+from src.prompts.schemas import ReviewAnalysis
+from src.retrieval.retriever import vector_store, retriever, format_docs, unique_sources
 load_dotenv()
 
 model = ChatOpenAI(model="gpt-4o-mini", temperature = 0)
@@ -22,27 +23,6 @@ parallel_chain = RunnableParallel({
 })
 
 
-vector_store = Chroma(
-    collection_name="kestrel_kb",
-    embedding_function=OpenAIEmbeddings(model="text-embedding-3-small"),
-    persist_directory="kb_db",
-)
-retriever = vector_store.as_retriever(
-    search_kwargs={"k": 3, "filter": {"source": {"$ne": "products.csv"}}}
-)
-
-def format_docs(docs):
-    pieces= []
-    for doc in docs:
-        pieces.append(f"[source]: {doc.metadata['source']}\n{doc.page_content}")
-    return "\n\n".join(pieces)
-
-def unique_sources(docs):
-    sources = []
-    for doc in docs:
-        if doc.metadata['source'] not in sources:
-            sources.append(doc.metadata['source'])
-    return sources
 
 def build_query(x):
     issues = x['analysis'].issues
