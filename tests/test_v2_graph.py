@@ -1,16 +1,16 @@
 """
 Comprehensive V2 LangGraph testing suite
-Run with: python test_v2_graph.py
-Or:      python -m pytest test_v2_graph.py -v
+Run from the project root with: python -m tests.test_v2_graph
+Or:      python -m pytest tests/test_v2_graph.py -v
 """
 
 import sys
-from graph_nodes import (
+from src.graph.graph_nodes import (
     analyze, summarize, retrieve, check_escalation,
     positive_reply, negative_reply, mixed_reply, safety_reply
 )
-from graph_state import TriageState
-from triage_graph import route_reply, route_after_reply, build_graph
+from src.graph.graph_state import TriageState
+from src.graph.triage_graph import route_reply, route_after_reply, build_graph
 
 
 def empty_state():

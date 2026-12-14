@@ -1,5 +1,5 @@
-from chains import final_chain
-from agent import ask
+from src.pipeline.chains import final_chain
+from src.agents.agent import ask
 
 
 def print_report(report):

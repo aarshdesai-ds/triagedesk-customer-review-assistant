@@ -1,8 +1,8 @@
 import sys
 from uuid import uuid4
 from langgraph.types import Command
-from triage_graph import workflow
-from storage import config_for
+from src.graph.triage_graph import workflow
+from src.graph.storage import config_for
 
 def make_config():
     config = config_for(f"cli-{uuid4().hex[:6]}")

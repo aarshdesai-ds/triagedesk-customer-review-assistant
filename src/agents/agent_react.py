@@ -1,7 +1,7 @@
 from langchain_openai import ChatOpenAI
-from prompts import react_prompt
+from src.prompts.prompt_templates import react_prompt
 from langchain_classic.agents import create_react_agent, AgentExecutor
-from tools import tools
+from src.agents.tools import tools
 from dotenv import load_dotenv
 
 load_dotenv()
