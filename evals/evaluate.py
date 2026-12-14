@@ -7,8 +7,8 @@ from collections import Counter
 
 PLACEHOLDER_NAMES = ["", "unknown", "anonymous", "none", "n/a", "not provided"]
 
-REVIEWS_PATH = "eval/reviews.jsonl"
-RESULTS_PATH = "eval/results_v2_safety.csv"
+REVIEWS_PATH = "eval_data/reviews.jsonl"
+RESULTS_PATH = "eval_data/results_v2_safety.csv"
 
 
 STOP_PATTERN = re.compile(

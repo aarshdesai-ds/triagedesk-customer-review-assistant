@@ -173,7 +173,7 @@ python -m evals.evaluate
 
 Each file has a free test block: `python -m src.graph.graph_nodes`, `python -m src.graph.triage_graph`, `python -m src.agents.agent_graph` and `python -m src.graph.storage`. Add `run` to the first three to send one example through the model.
 
-`evals/evaluate.py` now runs the version 2 graph and writes `eval/results_v2_safety.csv`. `evals/evaluate_agent.py` runs the version 2 agent and writes `eval/followup_results_graph.csv`. The version 1 results files are unchanged.
+`evals/evaluate.py` now runs the version 2 graph and writes `eval_data/results_v2_safety.csv`. `evals/evaluate_agent.py` runs the version 2 agent and writes `eval_data/followup_results_graph.csv`. The version 1 results files are unchanged.
 
 ### What version 2 taught
 
@@ -266,7 +266,7 @@ Markdown files are split with a Markdown-aware splitter (300 characters, 50 over
 
 ## Evaluation: the Pipeline
 
-`evals/evaluate.py` runs the pipeline over the labelled reviews in `eval/reviews.jsonl` and saves per-review results to `eval/results.csv`.
+`evals/evaluate.py` runs the pipeline over the labelled reviews in `eval_data/reviews.jsonl` and saves per-review results to `eval_data/results.csv`.
 
 ```bash
 python -m evals.evaluate
@@ -304,7 +304,7 @@ What each run showed:
 - **Run 2.** Catalog rows appeared in the sources of 42 of 43 reviews, taking one of three retrieval slots. One filter fixed three retrieval misses.
 - **Run 3.** The schema's description of `urgency` did not define its levels. A rubric removed all four false escalations and kept every urgent review. It also changed one sentiment label, which shows that editing one field's description can move another.
 
-Per-review results for each run are in `eval/results_baseline.csv` and `eval/results_step1.csv` to `eval/results_step3.csv`.
+Per-review results for each run are in `eval_data/results_baseline.csv` and `eval_data/results_step1.csv` to `eval_data/results_step3.csv`.
 
 ### The held-out test
 
@@ -328,7 +328,7 @@ The 11 reviews have since been added to the main set. On all 54 reviews, `gpt-4o
 
 ## Evaluation: the Agent
 
-`evals/evaluate_agent.py` asks the agent 24 labelled questions from `eval/followup.jsonl` and saves the results to `eval/followup_results.csv`.
+`evals/evaluate_agent.py` asks the agent 24 labelled questions from `eval_data/followup.jsonl` and saves the results to `eval_data/followup_results.csv`.
 
 ```bash
 python -m evals.evaluate_agent
@@ -362,7 +362,7 @@ These runs used `gpt-4o-mini`.
 
 The ReAct agent followed its rules inconsistently. It skipped the calculator on two of four questions and gave a wrong amount on one of them (Rs. 1899 for an extended warranty that costs Rs. 1899.90). When a rule required an exact opening sentence, one question failed to parse five times in a row and hit the step limit. The tool-calling agent, given the same rules word for word, used the calculator every time and had no parsing failures.
 
-Per-question results are in `eval/followup_results_baseline.csv` (ReAct, first run), `eval/followup_results_toolcalling.csv`, `eval/followup_results_honest_checker.csv` and `eval/followup_results_guardrail.csv`. The per-question file for the second ReAct run was not kept.
+Per-question results are in `eval_data/followup_results_baseline.csv` (ReAct, first run), `eval_data/followup_results_toolcalling.csv`, `eval_data/followup_results_honest_checker.csv` and `eval_data/followup_results_guardrail.csv`. The per-question file for the second ReAct run was not kept.
 
 ### The score that hid a failure
 
@@ -467,7 +467,7 @@ On `gpt-4o-mini`, this same question produced an answer that opened with "The kn
 - **A model swap is a change to validate.** The code change was small. Finding out what it did took two evaluation runs and reading the rows.
 - **The second model exposed a weak check.** P07 passed on `gpt-4o-mini` for the wrong reason, and only the comparison made that obvious.
 
-Each model was run once. Per-row results for the Claude runs are in `eval/results_claude.csv` and `eval/followup_results_claude_baseline.csv`.
+Each model was run once. Per-row results for the Claude runs are in `eval_data/results_claude.csv` and `eval_data/followup_results_claude_baseline.csv`.
 
 ---
 
@@ -526,7 +526,7 @@ triagedesk-customer-review-assistant/
 ├── kb/                         # Five policy files and the product catalog
 ├── kb_db/                      # Not committed: the Chroma store, built by ingest.py
 ├── triagedesk.db               # Not committed: paused and finished review threads
-└── eval/
+└── eval_data/
     ├── reviews.jsonl               # 54 labelled reviews
     ├── fresh_reviews.jsonl         # The 11 held-out reviews, before they were merged in
     ├── followup.jsonl              # 24 labelled agent questions
@@ -571,7 +571,7 @@ triagedesk-customer-review-assistant/
    python main.py
 ```
 
-6. Run the evaluations. These call the model: about 160 calls for the pipeline and about 70 for the agent. Each run overwrites `eval/results.csv` or `eval/followup_results.csv`, so rename the file afterwards if you want to keep it.
+6. Run the evaluations. These call the model: about 160 calls for the pipeline and about 70 for the agent. Each run overwrites `eval_data/results.csv` or `eval_data/followup_results.csv`, so rename the file afterwards if you want to keep it.
 
 ```bash
    python -m evals.evaluate
