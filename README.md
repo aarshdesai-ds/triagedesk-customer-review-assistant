@@ -572,7 +572,7 @@ triagedesk-customer-review-assistant/
    python main.py
 ```
 
-6. Run the evaluations. These call the model: about 160 calls for the pipeline and about 70 for the agent. Each run overwrites `eval_data/results.csv` or `eval_data/followup_results.csv`, so rename the file afterwards if you want to keep it.
+6. Run the evaluations. These call the model: about 160 calls for the pipeline and about 70 for the agent. Each run overwrites `eval_data/results_v2_safety.csv` or `eval_data/followup_results_graph.csv`, so rename the file afterwards if you want to keep it.
 
 ```bash
    python -m evals.evaluate
