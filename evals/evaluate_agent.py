@@ -5,7 +5,7 @@ from src.agents.agent_graph import ask_detailed
 NOT_COVERED_SENTENCE = "the knowledge base does not cover this"
 
 rows = []
-with open("eval/followup.jsonl", encoding="utf-8") as f:
+with open("eval_data/followup.jsonl", encoding="utf-8") as f:
     for line in f:
         if line.strip():
             rows.append(json.loads(line))
@@ -109,8 +109,8 @@ if __name__ == "__main__":
             status = "FAIL" if False in checks else "PASS"
         print(f"[{number}/{len(rows_to_run)}] {result['id']}  {result['group']:<12} {status}  {result['tools_used']}")
 
-    save_csv(results, "eval/followup_results_graph.csv")
-    print(f"\nSaved {len(results)} rows to eval/followup_results_graph.csv")
+    save_csv(results, "eval_data/followup_results_graph.csv")
+    print(f"\nSaved {len(results)} rows to eval_data/followup_results_graph.csv")
 
     summary = summarise_results(results)
     errors = [row for row in results if row["error"]]
