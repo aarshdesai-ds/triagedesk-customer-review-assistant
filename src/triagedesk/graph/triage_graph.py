@@ -1,8 +1,8 @@
 from langgraph.graph import StateGraph, START, END
-from src.graph.graph_state import TriageState
-from src.graph.storage import checkpointer
+from triagedesk.graph.graph_state import TriageState
+from triagedesk.graph.storage import checkpointer
 from typing import Literal
-from src.graph.graph_nodes import analyze, summarize, retrieve, build_report, positive_reply, negative_reply, mixed_reply, check_escalation, supervisor_review, safety_reply
+from triagedesk.graph.graph_nodes import analyze, summarize, retrieve, build_report, positive_reply, negative_reply, mixed_reply, check_escalation, supervisor_review, safety_reply
 
 def route_reply(state: TriageState) -> Literal["safety", 'positive', 'negative', 'mixed']:
     if state['hazard_words']:

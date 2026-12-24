@@ -3,10 +3,10 @@ from langchain_core.runnables import RunnableBranch, RunnableParallel, RunnableL
 from langchain_core.prompts import load_prompt
 from langchain_chroma import Chroma
 from langchain_core.output_parsers import StrOutputParser
-from src.prompts.prompt_templates import analysis_prompt, summary_prompt, positive_prompt, negative_prompt, mixed_prompt, followup_prompt, safety_prompt
+from triagedesk.prompts.prompt_templates import analysis_prompt, summary_prompt, positive_prompt, negative_prompt, mixed_prompt, followup_prompt, safety_prompt
 from dotenv import load_dotenv
-from src.prompts.schemas import ReviewAnalysis
-from src.retrieval.retriever import vector_store, retriever, format_docs, unique_sources
+from triagedesk.prompts.schemas import ReviewAnalysis
+from triagedesk.retrieval.retriever import vector_store, retriever, format_docs, unique_sources
 load_dotenv()
 
 model = ChatOpenAI(model="gpt-4o-mini", temperature = 0)

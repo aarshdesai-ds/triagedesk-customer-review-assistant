@@ -1,7 +1,7 @@
-from src.pipeline.chains import analysis_chain, summary_chain, positive_chain, mixed_chain, negative_chain, safety_chain
-from src.retrieval.retriever import retriever, format_docs, unique_sources
+from triagedesk.pipeline.chains import analysis_chain, summary_chain, positive_chain, mixed_chain, negative_chain, safety_chain
+from triagedesk.retrieval.retriever import retriever, format_docs, unique_sources
 import re
-from src.graph.graph_state import TriageState
+from triagedesk.graph.graph_state import TriageState
 from langgraph.types import interrupt
 
 HAZARD_PATTERN = re.compile(

@@ -5,12 +5,12 @@ Or:      python -m pytest tests/test_v2_graph.py -v
 """
 
 import sys
-from src.graph.graph_nodes import (
+from triagedesk.graph.graph_nodes import (
     analyze, summarize, retrieve, check_escalation,
     positive_reply, negative_reply, mixed_reply, safety_reply
 )
-from src.graph.graph_state import TriageState
-from src.graph.triage_graph import route_reply, route_after_reply, build_graph
+from triagedesk.graph.graph_state import TriageState
+from triagedesk.graph.triage_graph import route_reply, route_after_reply, build_graph
 
 
 def empty_state():

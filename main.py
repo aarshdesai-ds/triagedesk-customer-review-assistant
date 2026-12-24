@@ -1,5 +1,5 @@
-from src.pipeline.chains import final_chain
-from src.agents.agent import ask
+from triagedesk.pipeline.chains import final_chain
+from triagedesk.agents.agent import ask
 
 
 def print_report(report):

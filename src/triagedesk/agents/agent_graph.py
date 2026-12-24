@@ -2,8 +2,8 @@ from typing import TypedDict, Annotated, Literal
 from langgraph.graph.message import add_messages
 from langchain_core.messages import HumanMessage, BaseMessage, SystemMessage, ToolMessage, AIMessage
 from langgraph.prebuilt import ToolNode, tools_condition
-from src.agents.agent import SYSTEM_RULES, NUDGE_MESSAGE, NOT_COVERED_SENTENCE, FALLBACK_STRING, MAX_ROUNDS, model_with_tools, text_of, to_messages
-from src.agents.tools import tools
+from triagedesk.agents.agent import SYSTEM_RULES, NUDGE_MESSAGE, NOT_COVERED_SENTENCE, FALLBACK_STRING, MAX_ROUNDS, model_with_tools, text_of, to_messages
+from triagedesk.agents.tools import tools
 from langgraph.graph import StateGraph, START, END
 
 class AgentState(TypedDict):

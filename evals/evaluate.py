@@ -1,7 +1,7 @@
 import json
 import csv
 from run_review import run
-from src.graph.graph_nodes import HAZARD_PATTERN
+from triagedesk.graph.graph_nodes import HAZARD_PATTERN
 import re
 from collections import Counter
 

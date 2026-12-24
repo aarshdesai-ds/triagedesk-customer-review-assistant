@@ -1,7 +1,7 @@
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage, ToolMessage
 from langchain_openai import ChatOpenAI
 from dotenv import load_dotenv
-from src.agents.tools import tools
+from triagedesk.agents.tools import tools
 
 load_dotenv()
 

@@ -1,6 +1,6 @@
 from langchain_core.prompts import PromptTemplate, ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.output_parsers import PydanticOutputParser
-from src.prompts.schemas import ReviewAnalysis
+from triagedesk.prompts.schemas import ReviewAnalysis
 
 
 analysis_prompt = PromptTemplate(

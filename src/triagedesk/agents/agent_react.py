@@ -1,7 +1,7 @@
 from langchain_openai import ChatOpenAI
-from src.prompts.prompt_templates import react_prompt
+from triagedesk.prompts.prompt_templates import react_prompt
 from langchain_classic.agents import create_react_agent, AgentExecutor
-from src.agents.tools import tools
+from triagedesk.agents.tools import tools
 from dotenv import load_dotenv
 
 load_dotenv()
