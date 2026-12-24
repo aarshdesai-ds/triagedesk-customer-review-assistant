@@ -5,6 +5,8 @@ Or:      python -m pytest tests/test_v2_graph.py -v
 """
 
 import sys
+
+import pytest
 from triagedesk.graph.graph_nodes import (
     analyze, summarize, retrieve, check_escalation,
     positive_reply, negative_reply, mixed_reply, safety_reply
@@ -33,6 +35,7 @@ def empty_state():
 
 # ============ NODE TESTS ============
 
+@pytest.mark.llm
 def test_analyze_node():
     """Test analyze node extracts sentiment and urgency"""
     state = empty_state()
@@ -46,6 +49,7 @@ def test_analyze_node():
     print("✓ analyze node: extracts sentiment and urgency")
 
 
+@pytest.mark.llm
 def test_summarize_node():
     """Test summarize node creates brief summary"""
     state = empty_state()
@@ -57,6 +61,7 @@ def test_summarize_node():
     print("✓ summarize node: creates concise summary")
 
 
+@pytest.mark.llm
 def test_retrieve_node():
     """Test retrieve node fetches policies"""
     state = empty_state()
@@ -220,6 +225,7 @@ def test_route_after_reply_no_escalate():
 
 # ============ REPLY GENERATION TESTS ============
 
+@pytest.mark.llm
 def test_positive_reply_generates():
     """Test positive_reply generates a response"""
     state = empty_state()
@@ -234,6 +240,7 @@ def test_positive_reply_generates():
     print("✓ positive_reply: generates response")
 
 
+@pytest.mark.llm
 def test_negative_reply_generates():
     """Test negative_reply generates a response"""
     state = empty_state()
@@ -248,6 +255,7 @@ def test_negative_reply_generates():
     print("✓ negative_reply: generates response")
 
 
+@pytest.mark.llm
 def test_mixed_reply_generates():
     """Test mixed_reply generates a response"""
     state = empty_state()
@@ -262,6 +270,7 @@ def test_mixed_reply_generates():
     print("✓ mixed_reply: generates response")
 
 
+@pytest.mark.llm
 def test_safety_reply_starts_with_stop():
     """Test safety_reply starts with 'stop using' - NOTE: LLM may not follow, check manually"""
     state = empty_state()
@@ -288,6 +297,7 @@ def test_safety_reply_starts_with_stop():
 
 # ============ STATE TRANSITION TESTS ============
 
+@pytest.mark.llm
 def test_state_flow_spark_hazard():
     """Trace state through nodes for spark hazard review"""
     print("\n  → State transition test for spark hazard:")
@@ -330,6 +340,7 @@ def test_state_flow_spark_hazard():
     print("  ✓ Spark hazard state flow verified")
 
 
+@pytest.mark.llm
 def test_state_flow_routine_review():
     """Trace state through nodes for routine review"""
     print("\n  → State transition test for routine review:")

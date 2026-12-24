@@ -523,7 +523,11 @@ triagedesk-customer-review-assistant/
 │   ├── evaluate.py             # Pipeline evaluation (now runs the v2 graph): python -m evals.evaluate
 │   └── evaluate_agent.py       # Agent evaluation (now runs the v2 agent): python -m evals.evaluate_agent
 │
-├── tests/test_v2_graph.py      # v2 graph tests: python -m pytest tests/test_v2_graph.py -v
+├── tests/
+│   ├── test_v2_graph.py        # v2 graph tests; the ones that call the model are marked llm
+│   ├── test_tools.py           # calculate and lookup_product (offline)
+│   ├── test_agent_helpers.py   # text_of and to_messages (offline)
+│   └── test_ingestion.py       # chunk counts, sources and ids (offline)
 │
 ├── kb/                         # Five policy files and the product catalog
 ├── kb_db/                      # Not committed: the Chroma store, built by src/triagedesk/ingestion/ingest.py
@@ -575,7 +579,14 @@ triagedesk-customer-review-assistant/
    python main.py
 ```
 
-6. Run the evaluations. These call the model: about 160 calls for the pipeline and about 70 for the agent. Each run overwrites `eval_data/results_v2_safety.csv` or `eval_data/followup_results_graph.csv`, so rename the file afterwards if you want to keep it.
+6. Run the tests. The first command is offline and free (no API calls); the second also runs the tests marked `llm`, which call the model:
+
+```bash
+   python -m pytest -m "not llm"
+   python -m pytest
+```
+
+7. Run the evaluations. These call the model: about 160 calls for the pipeline and about 70 for the agent. Each run overwrites `eval_data/results_v2_safety.csv` or `eval_data/followup_results_graph.csv`, so rename the file afterwards if you want to keep it.
 
 ```bash
    python -m evals.evaluate
