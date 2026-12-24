@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # A fake key: the code creates the OpenAI clients when imported, but the offline tests never call them.
-      OPENAI_API_KEY: sk-ci-placeholder-not-a-real-key
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
     steps:
       - uses: actions/checkout@v4
 
