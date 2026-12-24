@@ -1,5 +1,5 @@
-from triagedesk.pipeline.chains import final_chain
 from triagedesk.agents.agent import ask
+from triagedesk.pipeline.chains import final_chain
 
 
 def print_report(report):
@@ -30,7 +30,7 @@ def print_report(report):
     print("==========================================\n")
 
 review_text = input("Agent: Please enter the customer review: \n")
-report = final_chain.invoke({"review":review_text})    
+report = final_chain.invoke({"review":review_text})
 print_report(report)
 
 product = report['product']

@@ -1,5 +1,6 @@
-import json
 import csv
+import json
+
 from triagedesk.agents.agent_graph import ask_detailed
 
 NOT_COVERED_SENTENCE = "the knowledge base does not cover this"
@@ -12,7 +13,7 @@ with open("eval_data/followup.jsonl", encoding="utf-8") as f:
 
 
 def evaluate_row(row):
-    result = {**row, 
+    result = {**row,
               "tools_used": [],
               "answer": "",
               "tools_ok": None,
@@ -61,8 +62,8 @@ def summarise_results(results):
     tool_hits = [row for row in tool_checked if row['tools_ok']]
     tool_misses = [row for row in tool_checked if not row['tools_ok']]
     fact_checked = [row for row in results if row['fact_ok'] is not None]
-    fact_hits = [row for row in fact_checked if row['fact_ok']]  
-    fact_misses = [row for row in fact_checked if not row['fact_ok']]  
+    fact_hits = [row for row in fact_checked if row['fact_ok']]
+    fact_misses = [row for row in fact_checked if not row['fact_ok']]
     nc_rows = [row for row in results if row['not_covered_ok'] is not None]
     nc_passed = [row for row in nc_rows if row['not_covered_ok']]
     nc_failed = [row for row in nc_rows if not row['not_covered_ok']]
@@ -79,7 +80,7 @@ def summarise_groups(results):
 
 def save_csv(results,path):
     if not results:
-        return 
+        return
     fieldnames = list(results[0].keys())
     csv_rows = []
     for row in results:

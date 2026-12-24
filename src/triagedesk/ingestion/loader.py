@@ -1,5 +1,7 @@
-from langchain_community.document_loaders import TextLoader, DirectoryLoader, CSVLoader
 import os
+
+from langchain_community.document_loaders import CSVLoader, DirectoryLoader, TextLoader
+
 
 def load_markdown():
     loader = DirectoryLoader(path = "kb" , glob = "*.md", loader_cls= TextLoader, loader_kwargs= {"encoding":"utf-8"})

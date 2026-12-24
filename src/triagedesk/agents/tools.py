@@ -1,8 +1,9 @@
+import csv
+
+from dotenv import load_dotenv
 from langchain_chroma import Chroma
 from langchain_core.tools import tool
-from dotenv import load_dotenv
 from langchain_openai import OpenAIEmbeddings
-import csv
 
 load_dotenv()
 
@@ -31,7 +32,7 @@ def search_policies(query: str) -> str:
     for doc in results:
         pieces.append(f"[source]: {doc.metadata['source']}\n{doc.page_content}")
     return "\n\n".join(pieces)
-   
+
 @tool
 def lookup_product(product_name: str) -> str:
     """Returns exact catalog facts for one product: category, price, warranty length in months, and whether it is in stock.
@@ -52,7 +53,7 @@ def lookup_product(product_name: str) -> str:
             if cleaned_name in row["product"].lower() or row['product'].lower() in cleaned_name:
                 return f"{row['product']} | category: {row['category']} | price: Rs. {row['price']} | warranty: {row['warranty_months']} months | in stock: {row['in_stock']}"
             names.append(row['product'])
-        return f"No product found matching {product_name}. Available products: {', ' .join(names)}" 
+        return f"No product found matching {product_name}. Available products: {', ' .join(names)}"
 
 @tool
 def calculate(expression: str) -> str:

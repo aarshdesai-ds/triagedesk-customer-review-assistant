@@ -1,8 +1,17 @@
-from triagedesk.pipeline.chains import analysis_chain, summary_chain, positive_chain, mixed_chain, negative_chain, safety_chain
-from triagedesk.retrieval.retriever import retriever, format_docs, unique_sources
 import re
-from triagedesk.graph.graph_state import TriageState
+
 from langgraph.types import interrupt
+
+from triagedesk.graph.graph_state import TriageState
+from triagedesk.pipeline.chains import (
+    analysis_chain,
+    mixed_chain,
+    negative_chain,
+    positive_chain,
+    safety_chain,
+    summary_chain,
+)
+from triagedesk.retrieval.retriever import format_docs, retriever, unique_sources
 
 HAZARD_PATTERN = re.compile(
     r"\b(spark\w*|smok\w*|burn\w*|melt\w*|overheat\w*|scorch\w*|electric shock|shocked"

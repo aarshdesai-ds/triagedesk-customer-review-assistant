@@ -1,10 +1,11 @@
-from typing import TypedDict, Literal
+from typing import Literal, TypedDict
+
 
 class TriageState(TypedDict):
-    review: str 
+    review: str
     analysis: dict
-    summary: str 
-    query: str 
+    summary: str
+    query: str
     policy: str
     sources: list[str]
     hazard_words: list[str]

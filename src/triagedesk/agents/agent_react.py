@@ -1,8 +1,9 @@
-from langchain_openai import ChatOpenAI
-from triagedesk.prompts.prompt_templates import react_prompt
-from langchain_classic.agents import create_react_agent, AgentExecutor
-from triagedesk.agents.tools import tools
 from dotenv import load_dotenv
+from langchain_classic.agents import AgentExecutor, create_react_agent
+from langchain_openai import ChatOpenAI
+
+from triagedesk.agents.tools import tools
+from triagedesk.prompts.prompt_templates import react_prompt
 
 load_dotenv()
 

@@ -1,5 +1,6 @@
-from langchain_openai import OpenAIEmbeddings
 from langchain_chroma import Chroma
+from langchain_openai import OpenAIEmbeddings
+
 
 def make_ids(docs):
     counters = {}

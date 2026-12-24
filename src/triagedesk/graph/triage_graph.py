@@ -1,8 +1,22 @@
-from langgraph.graph import StateGraph, START, END
+from typing import Literal
+
+from langgraph.graph import END, START, StateGraph
+
+from triagedesk.graph.graph_nodes import (
+    analyze,
+    build_report,
+    check_escalation,
+    mixed_reply,
+    negative_reply,
+    positive_reply,
+    retrieve,
+    safety_reply,
+    summarize,
+    supervisor_review,
+)
 from triagedesk.graph.graph_state import TriageState
 from triagedesk.graph.storage import checkpointer
-from typing import Literal
-from triagedesk.graph.graph_nodes import analyze, summarize, retrieve, build_report, positive_reply, negative_reply, mixed_reply, check_escalation, supervisor_review, safety_reply
+
 
 def route_reply(state: TriageState) -> Literal["safety", 'positive', 'negative', 'mixed']:
     if state['hazard_words']:
@@ -37,7 +51,7 @@ def build_graph(checkpointer = None):
 
 
     graph.add_conditional_edges("check_escalation",route_reply, {
-    "safety": "safety_reply",   
+    "safety": "safety_reply",
     "positive": "positive_reply",
     "negative": "negative_reply",
     "mixed": "mixed_reply"
@@ -62,7 +76,7 @@ def build_graph(checkpointer = None):
         "supervisor_review": "supervisor_review",
         "build_report": "build_report"
     })
-    
+
 
     graph.add_edge("supervisor_review", "build_report")
     graph.add_edge("build_report", END)

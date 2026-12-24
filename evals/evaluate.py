@@ -1,9 +1,10 @@
-import json
 import csv
-from run_review import run
-from triagedesk.graph.graph_nodes import HAZARD_PATTERN
+import json
 import re
-from collections import Counter
+
+from run_review import run
+
+from triagedesk.graph.graph_nodes import HAZARD_PATTERN
 
 PLACEHOLDER_NAMES = ["", "unknown", "anonymous", "none", "n/a", "not provided"]
 
@@ -46,7 +47,7 @@ def evaluate_row(row):
               "sentiment_ok": None,
               "product_ok": None,
               "escalate_ok": None,
-              "source_ok": None, 
+              "source_ok": None,
               "reviewer_ok": None,
               "error": ""}
     try:
@@ -60,10 +61,10 @@ def evaluate_row(row):
         issues = report['issues'] or []
         reply = report['reply']
 
-        acceptable_sentiments = row["acceptable_sentiments"]   
+        acceptable_sentiments = row["acceptable_sentiments"]
         expected_product = row["expected_product"]
-        expected_escalate = row["expected_escalate"]    
-        acceptable_sources = row['acceptable_sources']     
+        expected_escalate = row["expected_escalate"]
+        acceptable_sources = row['acceptable_sources']
         expected_reviewer = row["expected_reviewer"]
 
         if not expected_product:
@@ -163,7 +164,7 @@ def summarise_safety(results):
 
 def save_csv(results, path):
     if not results:
-        return 
+        return
     fieldnames = list(results[0].keys())
     csv_rows = []
     for row in results:
@@ -222,7 +223,7 @@ if __name__ == "__main__":
         opening = first_sentences(row["got_reply"])
         mark = "ok  " if row in safety["stop_first"] else "MISS"
         print(f"  {mark} {row['id']}: {opening[:110]}")
-    
+
     details = {
             "sentiment": ("got_sentiment", "acceptable_sentiments"),
             "product": ("got_product", "expected_product"),

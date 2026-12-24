@@ -1,5 +1,7 @@
-from pydantic import BaseModel, Field
 from typing import Literal, Optional
+
+from pydantic import BaseModel, Field
+
 
 class ReviewAnalysis(BaseModel):
 
@@ -16,5 +18,5 @@ class ReviewAnalysis(BaseModel):
         "'none': a positive review with no problem. "
         "Asking for a return, refund or replacement does not by itself make a review 'high'. "
         "Strong or angry wording does not by itself make a review 'high'; judge by what happened, not by the tone."
-    ))    
+    ))
     reviewer: Optional[str] = Field(default=None, description="The name of the person who is making the review")

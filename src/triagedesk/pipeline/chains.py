@@ -1,12 +1,25 @@
-from langchain_openai import OpenAIEmbeddings, ChatOpenAI
-from langchain_core.runnables import RunnableBranch, RunnableParallel, RunnableLambda, RunnablePassthrough
-from langchain_core.prompts import load_prompt
-from langchain_chroma import Chroma
-from langchain_core.output_parsers import StrOutputParser
-from triagedesk.prompts.prompt_templates import analysis_prompt, summary_prompt, positive_prompt, negative_prompt, mixed_prompt, followup_prompt, safety_prompt
 from dotenv import load_dotenv
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.runnables import (
+    RunnableBranch,
+    RunnableLambda,
+    RunnableParallel,
+    RunnablePassthrough,
+)
+from langchain_openai import ChatOpenAI
+
+from triagedesk.prompts.prompt_templates import (
+    analysis_prompt,
+    followup_prompt,
+    mixed_prompt,
+    negative_prompt,
+    positive_prompt,
+    safety_prompt,
+    summary_prompt,
+)
 from triagedesk.prompts.schemas import ReviewAnalysis
-from triagedesk.retrieval.retriever import vector_store, retriever, format_docs, unique_sources
+from triagedesk.retrieval.retriever import format_docs, retriever, unique_sources
+
 load_dotenv()
 
 model = ChatOpenAI(model="gpt-4o-mini", temperature = 0)
@@ -78,8 +91,8 @@ def generate_report(x):
     product = analysis.product
     sentiment = analysis.sentiment
     urgency = analysis.urgency
-    issues = analysis.issues 
-    
+    issues = analysis.issues
+
     reviewer = analysis.reviewer
     word_count = len(x['reply'].split())
     escalate = (sentiment == "negative") and (urgency == "high")
