@@ -20,3 +20,5 @@ __pycache__/
 Thumbs.db
 
 triagedesk.db*
+
+*.egg-info/
