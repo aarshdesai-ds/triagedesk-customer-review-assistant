@@ -29,12 +29,13 @@ def print_report(report):
         print("\n⚠ ESCALATE: negative review with high urgency. Send to a supervisor.")
     print("==========================================\n")
 
+
 review_text = input("Agent: Please enter the customer review: \n")
-report = final_chain.invoke({"review":review_text})
+report = final_chain.invoke({"review": review_text})
 print_report(report)
 
-product = report['product']
-review = report['review']
+product = report["product"]
+review = report["review"]
 
 history = []
 print("Ask follow-up questions (type 'exit' to quit):")
@@ -47,4 +48,4 @@ while True:
             continue
         answer = ask(question, product, review, history)
         print("Assistant:", answer)
-        history.append((question,answer))
+        history.append((question, answer))

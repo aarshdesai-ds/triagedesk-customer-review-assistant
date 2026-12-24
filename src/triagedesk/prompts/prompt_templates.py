@@ -1,31 +1,31 @@
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder, PromptTemplate
 
 analysis_prompt = PromptTemplate(
-    template = """
+    template="""
 Act as a customer-support analyst. Read the review and pull out the product, sentiment, issues, urgency and reviewer name. Use only what the review actually says. Don't invent issues or a name. 
 \n {review} 
 """,
-input_variables= ['review']
+    input_variables=["review"],
 )
 
 summary_prompt = PromptTemplate(
-    template = "Please write a one-sentence overview of the following review. It is for an internal agent, so please address it not to the customer but to the system. \n Review: {review}",
-    input_variables=['review']
+    template="Please write a one-sentence overview of the following review. It is for an internal agent, so please address it not to the customer but to the system. \n Review: {review}",
+    input_variables=["review"],
 )
 
 positive_prompt = PromptTemplate(
     template="Write an appropriate response to this positive review and the company policy. Mention something specific they praised, and tell them about the loyalty reward described in the policy. Address the reply directly to the customer. Only mention steps that appear in the policy text. Sign off as Customer Support Team. The policy text may contain several help articles. Use only the parts relevant to this review. \n Review: {review} \n Policy: {policy}",
-    input_variables=['review', 'policy']
+    input_variables=["review", "policy"],
 )
 
 negative_prompt = PromptTemplate(
     template="Write an appropriate response to this negative review and the company policy. Apologize for each specific issue the customer described, explain next steps using only the policy, and don't promise anything the policy doesn't say. Address the reply directly to the customer. Only mention steps that appear in the policy text. Sign off as Customer Support Team. The policy text may contain several help articles. Use only the parts relevant to this review. \n Review: {review} \n Policy: {policy}",
-    input_variables=['review', 'policy']
+    input_variables=["review", "policy"],
 )
 
 mixed_prompt = PromptTemplate(
     template="Write an appropriate response to this mixed review and the company policy. Thank them for what they liked, then address the problem using the policy. Address the reply directly to the customer. Only mention steps that appear in the policy text. Sign off as Customer Support Team. The policy text may contain several help articles. Use only the parts relevant to this review.\n Review: {review} \n Policy: {policy}",
-    input_variables=['review', 'policy']
+    input_variables=["review", "policy"],
 )
 
 safety_prompt = PromptTemplate(
@@ -45,15 +45,20 @@ The policy text may contain several help articles. Use only the parts relevant t
 
 Review: {review}
 Policy: {policy}""",
-    input_variables=['review', 'policy']
+    input_variables=["review", "policy"],
 )
 
 
-followup_prompt = ChatPromptTemplate.from_messages([
-    ("system","You are an expert support assistant helping an agent with this review. Please reply to the following human question and base your answers on the retrieved context. If the context doesn't contain the answer, say so. Don't guess.  \n Context: {context}"),
-    MessagesPlaceholder(variable_name="chat_history"),
-    ("human", "{question}")
-])
+followup_prompt = ChatPromptTemplate.from_messages(
+    [
+        (
+            "system",
+            "You are an expert support assistant helping an agent with this review. Please reply to the following human question and base your answers on the retrieved context. If the context doesn't contain the answer, say so. Don't guess.  \n Context: {context}",
+        ),
+        MessagesPlaceholder(variable_name="chat_history"),
+        ("human", "{question}"),
+    ]
+)
 
 react_template = """You are a support assistant helping a human support agent handle one customer review. Answer the agent's questions about this case.
 

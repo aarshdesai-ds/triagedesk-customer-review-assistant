@@ -1,4 +1,5 @@
 """Offline tests for the follow-up agent's tools. No model calls."""
+
 import pytest
 
 from triagedesk.agents.tools import calculate, lookup_product

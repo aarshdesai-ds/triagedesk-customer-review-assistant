@@ -1,4 +1,5 @@
 """Offline tests for loading, chunking and chunk ids. No embedding calls."""
+
 from types import SimpleNamespace
 
 from triagedesk.chunking.chunker import split_markdown
@@ -21,8 +22,14 @@ def test_knowledge_base_sizes():
 def test_sources_are_file_names_only():
     markdown_chunks, catalog_rows = build_chunks()
     sources = {doc.metadata["source"] for doc in markdown_chunks + catalog_rows}
-    assert sources == {"loyalty.md", "products.csv", "returns.md", "shipping.md",
-                       "troubleshooting.md", "warranty.md"}
+    assert sources == {
+        "loyalty.md",
+        "products.csv",
+        "returns.md",
+        "shipping.md",
+        "troubleshooting.md",
+        "warranty.md",
+    }
 
 
 def test_chunks_respect_chunk_size():

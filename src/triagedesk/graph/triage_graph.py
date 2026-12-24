@@ -18,17 +18,19 @@ from triagedesk.graph.graph_state import TriageState
 from triagedesk.graph.storage import checkpointer
 
 
-def route_reply(state: TriageState) -> Literal["safety", 'positive', 'negative', 'mixed']:
-    if state['hazard_words']:
+def route_reply(state: TriageState) -> Literal["safety", "positive", "negative", "mixed"]:
+    if state["hazard_words"]:
         return "safety"
-    return state['analysis']['sentiment']
+    return state["analysis"]["sentiment"]
 
-def route_after_reply(state: TriageState) -> Literal['supervisor_review', 'build_report']:
-    if state['escalate']:
+
+def route_after_reply(state: TriageState) -> Literal["supervisor_review", "build_report"]:
+    if state["escalate"]:
         return "supervisor_review"
     return "build_report"
 
-def build_graph(checkpointer = None):
+
+def build_graph(checkpointer=None):
 
     graph = StateGraph(TriageState)
 
@@ -49,38 +51,45 @@ def build_graph(checkpointer = None):
     graph.add_edge("summarize", "retrieve")
     graph.add_edge("retrieve", "check_escalation")
 
+    graph.add_conditional_edges(
+        "check_escalation",
+        route_reply,
+        {
+            "safety": "safety_reply",
+            "positive": "positive_reply",
+            "negative": "negative_reply",
+            "mixed": "mixed_reply",
+        },
+    )
 
-    graph.add_conditional_edges("check_escalation",route_reply, {
-    "safety": "safety_reply",
-    "positive": "positive_reply",
-    "negative": "negative_reply",
-    "mixed": "mixed_reply"
-    })
+    graph.add_conditional_edges(
+        "positive_reply",
+        route_after_reply,
+        {"supervisor_review": "supervisor_review", "build_report": "build_report"},
+    )
 
-    graph.add_conditional_edges("positive_reply", route_after_reply,{
-    "supervisor_review": "supervisor_review",
-    "build_report": "build_report"
-    })
+    graph.add_conditional_edges(
+        "negative_reply",
+        route_after_reply,
+        {"supervisor_review": "supervisor_review", "build_report": "build_report"},
+    )
 
-    graph.add_conditional_edges("negative_reply", route_after_reply,{
-    "supervisor_review": "supervisor_review",
-    "build_report": "build_report"
-    })
+    graph.add_conditional_edges(
+        "mixed_reply",
+        route_after_reply,
+        {"supervisor_review": "supervisor_review", "build_report": "build_report"},
+    )
 
-    graph.add_conditional_edges("mixed_reply", route_after_reply,{
-    "supervisor_review": "supervisor_review",
-    "build_report": "build_report"
-    })
-
-    graph.add_conditional_edges("safety_reply", route_after_reply,{
-        "supervisor_review": "supervisor_review",
-        "build_report": "build_report"
-    })
-
+    graph.add_conditional_edges(
+        "safety_reply",
+        route_after_reply,
+        {"supervisor_review": "supervisor_review", "build_report": "build_report"},
+    )
 
     graph.add_edge("supervisor_review", "build_report")
     graph.add_edge("build_report", END)
 
     return graph.compile(checkpointer=checkpointer)
+
 
 workflow = build_graph(checkpointer=checkpointer)

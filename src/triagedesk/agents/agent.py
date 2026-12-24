@@ -6,7 +6,9 @@ from triagedesk.agents.tools import tools
 
 load_dotenv()
 
-FALLBACK_STRING = "I couldn't work that out within the step limit. Please try rephrasing the question."
+FALLBACK_STRING = (
+    "I couldn't work that out within the step limit. Please try rephrasing the question."
+)
 
 model = ChatOpenAI(model="gpt-4o-mini", temperature=0)
 
@@ -16,15 +18,18 @@ MAX_ROUNDS = 5
 
 tools_by_name = {t.name: t for t in tools}
 
+
 def text_of(message):
     """Return the reply as plain text, whether the model gives a string or a list of blocks."""
     content = message.content
     if isinstance(content, str):
         return content
     return "".join(
-        block.get("text", "") for block in content
+        block.get("text", "")
+        for block in content
         if isinstance(block, dict) and block.get("type") == "text"
     )
+
 
 SYSTEM_RULES = """You are a support assistant helping a human support agent handle one customer review. Answer the agent's questions about this case.
 
@@ -44,10 +49,13 @@ The case:"""
 
 NOT_COVERED_SENTENCE = "the knowledge base does not cover this"
 
-NUDGE_MESSAGE = ("Your previous answer is withdrawn, because you had not used any tool for this question. "
-                 "Use search_policies or lookup_product now. "
-                 "If the tool result answers the question, answer it directly and do not say the knowledge base does not cover it. "
-                 "Only use that sentence if the tool result truly does not answer the question.")
+NUDGE_MESSAGE = (
+    "Your previous answer is withdrawn, because you had not used any tool for this question. "
+    "Use search_policies or lookup_product now. "
+    "If the tool result answers the question, answer it directly and do not say the knowledge base does not cover it. "
+    "Only use that sentence if the tool result truly does not answer the question."
+)
+
 
 def to_messages(history):
     messages = []
@@ -55,6 +63,7 @@ def to_messages(history):
         messages.append(HumanMessage(content=question))
         messages.append(AIMessage(content=answer))
     return messages
+
 
 def run_agent(messages):
     tools_used = []
@@ -73,18 +82,26 @@ def run_agent(messages):
             return answer, tools_used
 
         for tool_call in response.tool_calls:
-            tools_used.append(tool_call['name'])
-            tool = tools_by_name.get(tool_call['name'])
+            tools_used.append(tool_call["name"])
+            tool = tools_by_name.get(tool_call["name"])
             if not tool:
-                messages.append(ToolMessage(content = "Unknown tool call", tool_call_id = tool_call['id']))
+                messages.append(
+                    ToolMessage(content="Unknown tool call", tool_call_id=tool_call["id"])
+                )
                 continue
             messages.append(tool.invoke(tool_call))
     return FALLBACK_STRING, tools_used
 
+
 def ask_detailed(question, product, review, history):
-    messages = [SystemMessage(content = f'{SYSTEM_RULES}\nProduct:{product}\nReview:{review}')] + to_messages(history) + [HumanMessage(question)]
+    messages = (
+        [SystemMessage(content=f"{SYSTEM_RULES}\nProduct:{product}\nReview:{review}")]
+        + to_messages(history)
+        + [HumanMessage(question)]
+    )
     answer, tools_used = run_agent(messages)
-    return {"answer":answer, "tools_used":tools_used}
+    return {"answer": answer, "tools_used": tools_used}
+
 
 def ask(question, product, review, history):
-    return ask_detailed(question, product, review, history)['answer']
+    return ask_detailed(question, product, review, history)["answer"]

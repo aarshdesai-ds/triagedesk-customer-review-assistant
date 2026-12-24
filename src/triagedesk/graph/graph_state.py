@@ -10,7 +10,7 @@ class TriageState(TypedDict):
     sources: list[str]
     hazard_words: list[str]
     escalate: bool
-    escalated_by: Literal['rules', 'urgency', 'none', 'both']
+    escalated_by: Literal["rules", "urgency", "none", "both"]
     reply: str
     report: dict
     review_decision: Literal["approved", "edited", "not_needed"]

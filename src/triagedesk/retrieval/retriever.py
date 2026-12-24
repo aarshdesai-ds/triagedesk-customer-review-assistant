@@ -13,15 +13,17 @@ retriever = vector_store.as_retriever(
     search_kwargs={"k": 3, "filter": {"source": {"$ne": "products.csv"}}}
 )
 
+
 def format_docs(docs):
-    pieces= []
+    pieces = []
     for doc in docs:
         pieces.append(f"[source]: {doc.metadata['source']}\n{doc.page_content}")
     return "\n\n".join(pieces)
 
+
 def unique_sources(docs):
     sources = []
     for doc in docs:
-        if doc.metadata['source'] not in sources:
-            sources.append(doc.metadata['source'])
+        if doc.metadata["source"] not in sources:
+            sources.append(doc.metadata["source"])
     return sources

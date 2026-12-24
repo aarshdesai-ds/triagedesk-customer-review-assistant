@@ -1,4 +1,5 @@
 """Offline tests for the agent's message helpers. No model calls."""
+
 from langchain_core.messages import AIMessage, HumanMessage
 
 from triagedesk.agents.agent import text_of, to_messages
@@ -9,11 +10,13 @@ def test_text_of_plain_string():
 
 
 def test_text_of_joins_text_blocks_and_skips_others():
-    message = AIMessage(content=[
-        {"type": "text", "text": "a"},
-        {"type": "tool_use", "id": "x", "name": "n", "input": {}},
-        {"type": "text", "text": "b"},
-    ])
+    message = AIMessage(
+        content=[
+            {"type": "text", "text": "a"},
+            {"type": "tool_use", "id": "x", "name": "n", "input": {}},
+            {"type": "text", "text": "b"},
+        ]
+    )
     assert text_of(message) == "ab"
 
 
