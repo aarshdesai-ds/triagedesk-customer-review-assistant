@@ -2,7 +2,7 @@
 
 A LangChain and LangGraph project that triages customer reviews for a fictional online store. The pipeline analyses each review, retrieves the relevant policy, drafts a reply and flags urgent complaints. A tool-calling agent then answers the support agent's follow-up questions. Both parts have a labelled evaluation set, and every change to the system was measured against it, including a change of model from `gpt-4o-mini` to Claude Haiku 4.5 and back.
 
-**Version 2** rebuilds both parts as LangGraph graphs. It adds a code rule for safety hazards, a pause for a human supervisor on every escalated review, and a separate reply writer for hazard reports. See [Version 2: LangGraph](#version-2-langgraph). Everything below that section describes version 1. Its chain and agent loop are still in `src/pipeline/chains.py` and `src/agents/agent.py`, and version 2 reuses their prompts, chains and tools.
+**Version 2** rebuilds both parts as LangGraph graphs. It adds a code rule for safety hazards, a pause for a human supervisor on every escalated review, and a separate reply writer for hazard reports. See [Version 2: LangGraph](#version-2-langgraph). Everything below that section describes version 1. Its chain and agent loop are still in `src/triagedesk/pipeline/chains.py` and `src/triagedesk/agents/agent.py`, and version 2 reuses their prompts, chains and tools.
 
 *This is an independent learning project. Kestrel is a fictional store. All reviews, policies and products are synthetic and were written for this project.*
 
@@ -31,7 +31,7 @@ Version 1 was a fixed LangChain chain and a hand-written agent loop. Version 2 r
 
 All version 2 results use `gpt-4o-mini` at temperature 0. They are compared with the version 1 results on the same model.
 
-### The triage graph (`src/graph/triage_graph.py`)
+### The triage graph (`src/triagedesk/graph/triage_graph.py`)
 
 ```
                        START
@@ -60,13 +60,13 @@ All version 2 results use `gpt-4o-mini` at temperature 0. They are compared with
 
 | File | Role |
 |---|---|
-| `src/graph/graph_state.py` | `TriageState`: the keys every node reads and writes |
-| `src/graph/graph_nodes.py` | One function per node, and `HAZARD_PATTERN` |
-| `src/graph/triage_graph.py` | The two routers and the wiring. `build_graph(checkpointer)` returns the compiled graph |
-| `src/graph/storage.py` | `SqliteSaver` on `triagedesk.db`, and `config_for(review_id)` for a thread id |
+| `src/triagedesk/graph/graph_state.py` | `TriageState`: the keys every node reads and writes |
+| `src/triagedesk/graph/graph_nodes.py` | One function per node, and `HAZARD_PATTERN` |
+| `src/triagedesk/graph/triage_graph.py` | The two routers and the wiring. `build_graph(checkpointer)` returns the compiled graph |
+| `src/triagedesk/graph/storage.py` | `SqliteSaver` on `triagedesk.db`, and `config_for(review_id)` for a thread id |
 | `run_review.py` | Runs one review from the terminal and asks the supervisor when the graph pauses |
 
-The nodes reuse the version 1 prompts and chains from `src/pipeline/chains.py`, so the analysis, retrieval and reply writing are the same as before. What changed is the order, the routing and the escalation rule.
+The nodes reuse the version 1 prompts and chains from `src/triagedesk/pipeline/chains.py`, so the analysis, retrieval and reply writing are the same as before. What changed is the order, the routing and the escalation rule.
 
 ### Step 1: the escalation rule moves into code
 
@@ -92,7 +92,7 @@ The gain is the electric-shock review inside a happy review (F05). It is now cau
 
 The remaining miss is F02, a double charge reported politely. It contains no hazard words, and the model rated it medium urgency.
 
-### Step 2: the follow-up agent as a graph (`src/agents/agent_graph.py`)
+### Step 2: the follow-up agent as a graph (`src/triagedesk/agents/agent_graph.py`)
 
 ```
 START ──► call_model ──route_after_model──┬──► tools ──► call_model
@@ -171,7 +171,7 @@ python run_review.py "I love this monitor, the picture is great. But yesterday I
 python -m evals.evaluate
 ```
 
-Each file has a free test block: `python -m src.graph.graph_nodes`, `python -m src.graph.triage_graph`, `python -m src.agents.agent_graph` and `python -m src.graph.storage`. Add `run` to the first three to send one example through the model.
+Each file has a free test block: `python -m triagedesk.graph.graph_nodes`, `python -m triagedesk.graph.triage_graph`, `python -m triagedesk.agents.agent_graph` and `python -m triagedesk.graph.storage`. Add `run` to the first three to send one example through the model.
 
 `evals/evaluate.py` now runs the version 2 graph and writes `eval_data/results_v2_safety.csv`. `evals/evaluate_agent.py` runs the version 2 agent and writes `eval_data/followup_results_graph.csv`. The version 1 results files are unchanged.
 
@@ -204,7 +204,7 @@ The project was built and tuned on `gpt-4o-mini`. It was then run on Claude Haik
 
 ## How It Works
 
-### The pipeline (`src/pipeline/chains.py`)
+### The pipeline (`src/triagedesk/pipeline/chains.py`)
 
 ```
 review
@@ -227,7 +227,7 @@ report:  analysis, sources, reply, and  escalate = negative sentiment AND high u
 
 The pipeline is a fixed chain. Its steps are known in advance, so nothing in it is left to an agent.
 
-### The follow-up agent (`src/agents/tools.py`, `src/agents/agent.py`)
+### The follow-up agent (`src/triagedesk/agents/tools.py`, `src/triagedesk/agents/agent.py`)
 
 | Tool | Input | Returns |
 |---|---|---|
@@ -239,17 +239,17 @@ The agent is a hand-written tool-calling loop built on `bind_tools`: invoke the 
 
 The loop also enforces one rule in code. If the model says the knowledge base does not cover a question without having called any tool, the answer is rejected once and the model is told to use a tool first. The reason for this is in [the agent evaluation](#evaluation-the-agent).
 
-`src/agents/agent_react.py` holds the earlier version of the agent, a text-based ReAct agent built with `create_react_agent` and `AgentExecutor`. It is kept so the two can be compared on the same questions.
+`src/triagedesk/agents/agent_react.py` holds the earlier version of the agent, a text-based ReAct agent built with `create_react_agent` and `AgentExecutor`. It is kept so the two can be compared on the same questions.
 
 ### The model
 
-The chat model is created in one place in `src/pipeline/chains.py` and one place in `src/agents/agent.py`. Everything else (retrieval, prompts, structured output, tools, the loop) goes through LangChain's interfaces and does not depend on the provider. Embeddings use `text-embedding-3-small` for both models, so both search the same Chroma index.
+The chat model is created in one place in `src/triagedesk/pipeline/chains.py` and one place in `src/triagedesk/agents/agent.py`. Everything else (retrieval, prompts, structured output, tools, the loop) goes through LangChain's interfaces and does not depend on the provider. Embeddings use `text-embedding-3-small` for both models, so both search the same Chroma index.
 
 ---
 
 ## Knowledge Base
 
-Everything is synthetic. `src/ingestion/ingest.py` loads it into one Chroma collection of 21 chunks.
+Everything is synthetic. `src/triagedesk/ingestion/ingest.py` loads it into one Chroma collection of 21 chunks.
 
 | Source | Content | Chunks |
 |---|---|---|
@@ -260,7 +260,7 @@ Everything is synthetic. `src/ingestion/ingest.py` loads it into one Chroma coll
 | `loyalty.md` | Earning and redeeming points, expiry and tiers | 2 |
 | `products.csv` | Six products with category, price, warranty months and stock | 6 |
 
-Markdown files are split with a Markdown-aware splitter (300 characters, 50 overlap). Each catalog row is one chunk. Chunk IDs are fixed, so re-running `src/ingestion/ingest.py` does not create duplicates.
+Markdown files are split with a Markdown-aware splitter (300 characters, 50 overlap). Each catalog row is one chunk. Chunk IDs are fixed, so re-running `src/triagedesk/ingestion/ingest.py` does not create duplicates.
 
 ---
 
@@ -389,9 +389,9 @@ Nothing else was changed: the same prompts, urgency rubric, tools, guardrail, Ch
 
 | Change | Where | Why |
 |---|---|---|
-| `ChatOpenAI` replaced with `ChatAnthropic` | `src/pipeline/chains.py`, `src/agents/agent.py` | The model swap itself |
+| `ChatOpenAI` replaced with `ChatAnthropic` | `src/triagedesk/pipeline/chains.py`, `src/triagedesk/agents/agent.py` | The model swap itself |
 | `langchain-anthropic` added | `requirements.txt` | The Claude model class |
-| A `text_of()` helper that reads the reply as plain text | `src/agents/agent.py` | See below |
+| A `text_of()` helper that reads the reply as plain text | `src/triagedesk/agents/agent.py` | See below |
 
 The swap was not quite one line. The first agent run on Claude crashed on one question:
 
@@ -491,14 +491,16 @@ triagedesk-customer-review-assistant/
 │
 ├── README.md
 ├── requirements.txt
+├── pyproject.toml              # Package settings: name, dependencies, pytest and ruff config
+├── .github/workflows/ci.yml    # CI: lint, format check and offline tests on every pull request
 ├── .env                        # Not committed: ANTHROPIC_API_KEY and OPENAI_API_KEY
 │
 ├── main.py                     # Command-line report and follow-up chat (version 1)
 ├── run_review.py               # v2: one review from the terminal, with the supervisor prompt
 │
-├── src/
+├── src/triagedesk/             # The installable package: import triagedesk
 │   ├── ingestion/
-│   │   ├── ingest.py               # Builds the knowledge base: python -m src.ingestion.ingest
+│   │   ├── ingest.py               # Builds the knowledge base: python -m triagedesk.ingestion.ingest
 │   │   └── loader.py               # Load the Markdown policies and the product catalog
 │   ├── chunking/chunker.py         # Markdown-aware splitter (300 characters, 50 overlap)
 │   ├── vectordb/vector_store.py    # Stable chunk ids; build the Chroma store
@@ -522,10 +524,14 @@ triagedesk-customer-review-assistant/
 │   ├── evaluate.py             # Pipeline evaluation (now runs the v2 graph): python -m evals.evaluate
 │   └── evaluate_agent.py       # Agent evaluation (now runs the v2 agent): python -m evals.evaluate_agent
 │
-├── tests/test_v2_graph.py      # v2 graph tests: python -m pytest tests/test_v2_graph.py -v
+├── tests/
+│   ├── test_v2_graph.py        # v2 graph tests; the ones that call the model are marked llm
+│   ├── test_tools.py           # calculate and lookup_product (offline)
+│   ├── test_agent_helpers.py   # text_of and to_messages (offline)
+│   └── test_ingestion.py       # chunk counts, sources and ids (offline)
 │
 ├── kb/                         # Five policy files and the product catalog
-├── kb_db/                      # Not committed: the Chroma store, built by src/ingestion/ingest.py
+├── kb_db/                      # Not committed: the Chroma store, built by src/triagedesk/ingestion/ingest.py
 ├── triagedesk.db               # Not committed: paused and finished review threads
 └── eval_data/
     ├── reviews.jsonl               # 54 labelled reviews
@@ -550,8 +556,10 @@ triagedesk-customer-review-assistant/
 2. Install dependencies:
 
 ```bash
-   python -m pip install -r requirements.txt
+   python -m pip install -e ".[dev]"
 ```
+
+   This installs the project as the `triagedesk` package, plus the developer tools (`pytest`, `ruff`). The `-e` means your edits take effect without reinstalling. `python -m pip install -r requirements.txt` still works if you only want the dependencies.
 
 3. Create a `.env` file in the project folder. The chat model and the embeddings both use the OpenAI key. The Anthropic key is only needed to rerun the Claude comparison.
 
@@ -563,7 +571,7 @@ triagedesk-customer-review-assistant/
 4. Build the knowledge base (one embedding call):
 
 ```bash
-   python -m src.ingestion.ingest
+   python -m triagedesk.ingestion.ingest
 ```
 
 5. Run the report and follow-up chat:
@@ -572,18 +580,35 @@ triagedesk-customer-review-assistant/
    python main.py
 ```
 
-6. Run the evaluations. These call the model: about 160 calls for the pipeline and about 70 for the agent. Each run overwrites `eval_data/results_v2_safety.csv` or `eval_data/followup_results_graph.csv`, so rename the file afterwards if you want to keep it.
+6. Run the tests. The first command is offline and free (no API calls); the second also runs the tests marked `llm`, which call the model:
+
+```bash
+   python -m pytest -m "not llm"
+   python -m pytest
+```
+
+Before you push, run the same checks CI runs. `ruff format .` fixes the layout for you; `ruff check --fix .` fixes what it safely can:
+
+```bash
+   ruff format .
+   ruff check .
+   python -m pytest -m "not llm"
+```
+
+GitHub Actions runs these three checks on every pull request and every push to `main` (see `.github/workflows/ci.yml`). A green tick on the pull request means they all passed.
+
+7. Run the evaluations. These call the model: about 160 calls for the pipeline and about 70 for the agent. Each run overwrites `eval_data/results_v2_safety.csv` or `eval_data/followup_results_graph.csv`, so rename the file afterwards if you want to keep it.
 
 ```bash
    python -m evals.evaluate
    python -m evals.evaluate_agent
 ```
 
-The project currently runs on `gpt-4o-mini` at temperature 0, with `text-embedding-3-small` for embeddings. Only the OpenAI key is needed for that. All version 2 results were produced this way. To reproduce the Claude results, replace `ChatOpenAI(...)` with `ChatAnthropic(model="claude-haiku-4-5-20251001", temperature=0, max_tokens=2048)` where the model is created in `src/pipeline/chains.py` and `src/agents/agent.py`.
+The project currently runs on `gpt-4o-mini` at temperature 0, with `text-embedding-3-small` for embeddings. Only the OpenAI key is needed for that. All version 2 results were produced this way. To reproduce the Claude results, replace `ChatOpenAI(...)` with `ChatAnthropic(model="claude-haiku-4-5-20251001", temperature=0, max_tokens=2048)` where the model is created in `src/triagedesk/pipeline/chains.py` and `src/triagedesk/agents/agent.py`.
 
 Version 1's evaluation scripts are in the git history. The current `evals/evaluate.py` and `evals/evaluate_agent.py` run version 2 and write to new files, so the version 1 results files are not overwritten.
 
-`src/agents/tools.py` and `src/agents/agent.py` can also be run on their own to see their checks.
+`src/triagedesk/agents/tools.py` and `src/triagedesk/agents/agent.py` can also be run on their own to see their checks.
 
 ---
 

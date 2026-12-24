@@ -1,7 +1,8 @@
 from dotenv import load_dotenv
-from src.ingestion.loader import load_markdown, load_catalog, set_source
-from src.chunking.chunker import split_markdown
-from src.vectordb.vector_store import make_ids, build_store
+
+from triagedesk.chunking.chunker import split_markdown
+from triagedesk.ingestion.loader import load_catalog, load_markdown, set_source
+from triagedesk.vectordb.vector_store import build_store, make_ids
 
 load_dotenv()
 

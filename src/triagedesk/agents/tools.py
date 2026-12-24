@@ -1,20 +1,22 @@
+import csv
+
+from dotenv import load_dotenv
 from langchain_chroma import Chroma
 from langchain_core.tools import tool
-from dotenv import load_dotenv
 from langchain_openai import OpenAIEmbeddings
-import csv
 
 load_dotenv()
 
 store = Chroma(
-        collection_name = "kestrel_kb",
-        embedding_function= OpenAIEmbeddings(model="text-embedding-3-small"),
-        persist_directory = "kb_db"
-    )
+    collection_name="kestrel_kb",
+    embedding_function=OpenAIEmbeddings(model="text-embedding-3-small"),
+    persist_directory="kb_db",
+)
 
 retriever = store.as_retriever(
     search_kwargs={"k": 3, "filter": {"source": {"$ne": "products.csv"}}}
 )
+
 
 @tool
 def search_policies(query: str) -> str:
@@ -25,13 +27,14 @@ def search_policies(query: str) -> str:
     Input: a short search phrase, for example "damaged item replacement".
     """
     results = retriever.invoke(query)
-    pieces= []
+    pieces = []
     if not results:
         return "No matching policy was found"
     for doc in results:
         pieces.append(f"[source]: {doc.metadata['source']}\n{doc.page_content}")
     return "\n\n".join(pieces)
-   
+
+
 @tool
 def lookup_product(product_name: str) -> str:
     """Returns exact catalog facts for one product: category, price, warranty length in months, and whether it is in stock.
@@ -49,10 +52,11 @@ def lookup_product(product_name: str) -> str:
         names = []
 
         for row in rows:
-            if cleaned_name in row["product"].lower() or row['product'].lower() in cleaned_name:
+            if cleaned_name in row["product"].lower() or row["product"].lower() in cleaned_name:
                 return f"{row['product']} | category: {row['category']} | price: Rs. {row['price']} | warranty: {row['warranty_months']} months | in stock: {row['in_stock']}"
-            names.append(row['product'])
-        return f"No product found matching {product_name}. Available products: {', ' .join(names)}" 
+            names.append(row["product"])
+        return f"No product found matching {product_name}. Available products: {', '.join(names)}"
+
 
 @tool
 def calculate(expression: str) -> str:
@@ -72,5 +76,6 @@ def calculate(expression: str) -> str:
     except Exception:
         return f"Could not calculate '{cleaned_expression}'. Check the expression and try again."
     return str(result)
+
 
 tools = [search_policies, lookup_product, calculate]

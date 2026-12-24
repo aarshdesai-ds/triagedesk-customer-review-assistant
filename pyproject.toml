@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "triagedesk"
+version = "0.1.0"
+description = "A customer-review triage assistant built with LangChain and LangGraph"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "langchain",
+    "langchain-core",
+    "langchain-classic",
+    "langchain-anthropic",
+    "langchain-openai",
+    "python-dotenv",
+    "langchain-community",
+    "langchain-text-splitters",
+    "langchain-chroma",
+    "langgraph-checkpoint-sqlite",
+    "chromadb",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "ruff",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "llm: calls the OpenAI API (needs OPENAI_API_KEY, costs money). Skip with: pytest -m \"not llm\"",
+]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+# E/W: style errors and whitespace, F: likely bugs (unused or undefined names), I: import order
+select = ["E", "F", "I", "W"]
+ignore = [
+    "E501",  # line length: the long prompt strings cannot be wrapped
+    "E712",  # `== True` comparisons: changing them could change behavior, so they are left as written
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Trailing spaces inside the prompt text are part of what the model receives; leave them as written.
+"src/triagedesk/prompts/prompt_templates.py" = ["W291"]
